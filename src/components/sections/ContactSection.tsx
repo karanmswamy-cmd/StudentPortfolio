@@ -7,15 +7,22 @@ import {
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { ContactConfig, SocialLink } from '../../types/portfolio';
+import type { CustomizerTab } from '../customizer/customizerTabs';
+import { SectionEditButton } from '../ui/SectionEditButton';
 import { SectionShell } from '../ui/SectionShell';
 import { SocialIcon } from '../ui/SocialIcon';
 
 interface ContactSectionProps {
   contact: ContactConfig;
   socialLinks: SocialLink[];
+  onCustomize?: (tab: CustomizerTab) => void;
 }
 
-export function ContactSection({ contact, socialLinks }: ContactSectionProps) {
+export function ContactSection({
+  contact,
+  socialLinks,
+  onCustomize,
+}: ContactSectionProps) {
   const [copied, setCopied] = useState(false);
   const [formState, setFormState] = useState<
     'idle' | 'submitting' | 'sent' | 'error'
@@ -73,6 +80,14 @@ export function ContactSection({ contact, socialLinks }: ContactSectionProps) {
       eyebrow="Contact"
       title={contact.heading || 'Get in Touch'}
       description="Direct channels for internships, collaborations, and engineering conversations."
+      headerAction={
+        onCustomize ? (
+          <SectionEditButton
+            label="Edit Contact & Socials"
+            onClick={() => onCustomize('contact')}
+          />
+        ) : undefined
+      }
     >
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:col-span-7">
@@ -134,11 +149,17 @@ export function ContactSection({ contact, socialLinks }: ContactSectionProps) {
                   Email address not configured yet
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                  Add your email inside{' '}
-                  <code className="text-ink">contact.email</code> in{' '}
-                  <code className="text-ink">src/data/portfolio.ts</code> to
-                  enable the Copy Email button and direct mailto link.
+                  Add your email to enable the Copy Email button and direct mailto link.
                 </p>
+                {onCustomize && (
+                  <button
+                    type="button"
+                    onClick={() => onCustomize('contact')}
+                    className="mt-3 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition hover:opacity-90"
+                  >
+                    + Add Email &amp; Social Links
+                  </button>
+                )}
               </div>
             )}
           </div>

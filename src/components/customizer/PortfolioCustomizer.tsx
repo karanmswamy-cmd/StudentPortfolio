@@ -3,6 +3,9 @@ import {
   Check,
   Copy,
   Download,
+  Eye,
+  FileJson,
+  Link2,
   Plus,
   RotateCcw,
   Trash2,
@@ -18,14 +21,8 @@ import type {
   ThemeMode,
 } from '../../types/portfolio';
 import { generatePortfolioTs } from '../../utils/exportPortfolioTs';
-
-type CustomizerTab =
-  | 'profile'
-  | 'education'
-  | 'skills'
-  | 'projects'
-  | 'experience'
-  | 'contact';
+import { encodeConfigToShareUrl } from '../../utils/shareConfig';
+import type { CustomizerTab } from './customizerTabs';
 
 const TABS: readonly { id: CustomizerTab; label: string }[] = [
   { id: 'profile', label: 'Profile & Bio' },
@@ -138,7 +135,9 @@ function TextAreaField({
 
 interface PortfolioCustomizerProps {
   open: boolean;
+  initialTab?: CustomizerTab;
   onClose: () => void;
+  onPreviewPublished: () => void;
   config: PortfolioConfig;
   onChange: (nextConfig: PortfolioConfig) => void;
   onReset: () => void;
@@ -146,18 +145,28 @@ interface PortfolioCustomizerProps {
 
 export function PortfolioCustomizer({
   open,
+  initialTab = 'profile',
   onClose,
+  onPreviewPublished,
   config,
   onChange,
   onReset,
 }: PortfolioCustomizerProps) {
   const prefersReducedMotion = useReducedMotion();
-  const [activeTab, setActiveTab] = useState<CustomizerTab>('profile');
+  const [activeTab, setActiveTab] = useState<CustomizerTab>(initialTab);
   const [copiedTs, setCopiedTs] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   const [newCategoryName, setNewCategoryName] = useState('');
   const [skillDrafts, setSkillDrafts] = useState<Record<string, string>>({});
   const [interestInput, setInterestInput] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setActiveTab(initialTab);
+    }
+  }, [open, initialTab]);
 
   useEffect(() => {
     if (!open) return;
@@ -205,6 +214,54 @@ export function PortfolioCustomizer({
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      const { url, omittedMedia } = encodeConfigToShareUrl(config);
+      await navigator.clipboard.writeText(url);
+      setCopiedShare(true);
+      setShareNote(
+        omittedMedia
+          ? 'Share link copied (uploaded local files omitted from URL; use JSON export to back up local files).'
+          : 'Shareable portfolio link copied!'
+      );
+      setTimeout(() => setCopiedShare(false), 2500);
+    } catch {
+      setShareNote('Unable to copy share link in this browser context.');
+    }
+  };
+
+  const handleExportJson = () => {
+    const json = JSON.stringify(config, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'student-portfolio-backup.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as PortfolioConfig;
+        if (parsed && typeof parsed === 'object' && parsed.personal) {
+          onChange(parsed);
+          setShareNote('Portfolio JSON imported successfully.');
+        }
+      } catch {
+        setShareNote('Invalid JSON file. Please select a valid portfolio backup.');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
   };
 
   const addSkill = (categoryId: string) => {
@@ -330,7 +387,7 @@ export function PortfolioCustomizer({
             animate={{ opacity: 1 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             aria-hidden="true"
           />
 
@@ -1590,46 +1647,106 @@ export function PortfolioCustomizer({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-canvas/80 px-5 py-3.5">
-              <button
-                type="button"
-                onClick={onReset}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink-secondary transition hover:text-ink"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset</span>
-              </button>
+            <div className="space-y-2.5 border-t border-line bg-canvas/80 px-5 py-3.5">
+              {shareNote && (
+                <p role="status" className="text-[11px] text-accent">
+                  {shareNote}
+                </p>
+              )}
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyTs}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-line-strong"
-                >
-                  {copiedTs ? (
-                    <>
-                      <Check
-                        className="h-3.5 w-3.5 text-accent"
-                        aria-hidden="true"
-                      />
-                      <span>Copied portfolio.ts</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Copy portfolio.ts</span>
-                    </>
-                  )}
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onReset}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:text-ink"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Reset</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={handleDownloadTs}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-medium text-white transition hover:opacity-90"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Download portfolio.ts</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={onPreviewPublished}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-line-strong"
+                  >
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Preview</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportJson}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-line-strong"
+                  >
+                    <FileJson className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Export JSON</span>
+                  </button>
+
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-line-strong">
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Import JSON</span>
+                    <input
+                      type="file"
+                      accept="application/json"
+                      className="sr-only"
+                      onChange={handleImportJson}
+                    />
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleCopyShareLink}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-line-strong"
+                  >
+                    {copiedShare ? (
+                      <>
+                        <Check
+                          className="h-3.5 w-3.5 text-accent"
+                          aria-hidden="true"
+                        />
+                        <span>Link Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Share Link</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyTs}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-line-strong"
+                  >
+                    {copiedTs ? (
+                      <>
+                        <Check
+                          className="h-3.5 w-3.5 text-accent"
+                          aria-hidden="true"
+                        />
+                        <span>Copied .ts</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Copy .ts</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadTs}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Download .ts</span>
+                  </button>
+                </div>
               </div>
             </div>
           </motion.aside>

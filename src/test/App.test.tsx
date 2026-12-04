@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortfolioApp } from '../App';
 import { portfolioConfig } from '../data/portfolio';
 import type { PortfolioConfig } from '../types/portfolio';
+import {
+  decodeConfigFromHash,
+  encodeConfigToShareUrl,
+} from '../utils/shareConfig';
 
 describe('Student Portfolio Template', () => {
   beforeEach(() => {
@@ -226,5 +230,30 @@ describe('Student Portfolio Template', () => {
     expect(
       localStorage.getItem('student-portfolio-custom-config')
     ).toContain('Jordan Student');
+  });
+
+  it('opens customizer directly to Skills tab from section CTA and round-trips share URL', () => {
+    render(<PortfolioApp />);
+
+    fireEvent.click(screen.getByRole('button', { name: /\+ Add Your Skills/i }));
+    expect(
+      screen.getByRole('dialog', { name: /Customize Portfolio/i })
+    ).toBeInTheDocument();
+
+    const skillInput = screen.getByLabelText(
+      /Add skill to Programming Languages/i
+    );
+    fireEvent.change(skillInput, { target: { value: 'Rust' } });
+    fireEvent.keyDown(skillInput, { key: 'Enter', code: 'Enter' });
+
+    expect(screen.getAllByText('Rust').length).toBeGreaterThan(0);
+
+    const { url } = encodeConfigToShareUrl({
+      ...portfolioConfig,
+      personal: { ...portfolioConfig.personal, fullName: 'Sam Creator' },
+    });
+    const hash = `#${url.split('#')[1]}`;
+    const decoded = decodeConfigFromHash(hash, portfolioConfig);
+    expect(decoded?.personal.fullName).toBe('Sam Creator');
   });
 });

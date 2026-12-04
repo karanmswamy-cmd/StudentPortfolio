@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDownRight, MapPin } from 'lucide-react';
+import { ArrowDownRight, MapPin, SlidersHorizontal } from 'lucide-react';
 import type {
   AppearanceConfig,
   HeroConfig,
@@ -17,6 +17,7 @@ interface HeroSectionProps {
   socialLinks: SocialLink[];
   resume: ResumeConfig;
   appearance: AppearanceConfig;
+  onOpenCustomizer?: () => void;
 }
 
 export function HeroSection({
@@ -25,6 +26,7 @@ export function HeroSection({
   socialLinks,
   resume,
   appearance,
+  onOpenCustomizer,
 }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const activeSocials = socialLinks.filter(
@@ -111,6 +113,21 @@ export function HeroSection({
                 label={hero.secondaryCtaLabel}
                 variant="secondary"
               />
+
+              {onOpenCustomizer && (
+                <button
+                  type="button"
+                  onClick={onOpenCustomizer}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-5 py-3 text-sm font-medium text-accent transition hover:bg-accent/20"
+                >
+                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {personal.fullName === '[Your Name]'
+                      ? 'Create Your Portfolio'
+                      : 'Edit Portfolio'}
+                  </span>
+                </button>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">

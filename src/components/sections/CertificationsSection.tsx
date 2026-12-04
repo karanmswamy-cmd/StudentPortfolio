@@ -1,15 +1,19 @@
 import { BadgeCheck, ExternalLink } from 'lucide-react';
 import type { CertificationItem } from '../../types/portfolio';
+import type { CustomizerTab } from '../customizer/customizerTabs';
 import { EmptyState } from '../ui/EmptyState';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
+import { SectionEditButton } from '../ui/SectionEditButton';
 import { SectionShell } from '../ui/SectionShell';
 
 interface CertificationsSectionProps {
   certifications: CertificationItem[];
+  onCustomize?: (tab: CustomizerTab) => void;
 }
 
 export function CertificationsSection({
   certifications,
+  onCustomize,
 }: CertificationsSectionProps) {
   return (
     <SectionShell
@@ -18,6 +22,14 @@ export function CertificationsSection({
       eyebrow="Certifications"
       title="Credentials & Courses"
       description="Verified coursework, technical certifications, and specialized training."
+      headerAction={
+        onCustomize ? (
+          <SectionEditButton
+            label="Edit Certifications"
+            onClick={() => onCustomize('contact')}
+          />
+        ) : undefined
+      }
     >
       {certifications.length > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -75,8 +87,19 @@ export function CertificationsSection({
       ) : (
         <EmptyState
           title="No certifications added yet"
-          description="Add your verified courses, cloud certifications, or technical credentials inside the certifications array."
+          description="Add your verified courses, cloud certifications, or technical credentials."
           icon={<BadgeCheck className="h-5 w-5" aria-hidden="true" />}
+          action={
+            onCustomize ? (
+              <button
+                type="button"
+                onClick={() => onCustomize('contact')}
+                className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white transition hover:opacity-90"
+              >
+                + Add Certification
+              </button>
+            ) : undefined
+          }
         />
       )}
     </SectionShell>

@@ -1,13 +1,16 @@
 import { Layers } from 'lucide-react';
 import type { SkillCategory } from '../../types/portfolio';
+import type { CustomizerTab } from '../customizer/customizerTabs';
 import { EmptyState } from '../ui/EmptyState';
+import { SectionEditButton } from '../ui/SectionEditButton';
 import { SectionShell } from '../ui/SectionShell';
 
 interface SkillsSectionProps {
   skills: SkillCategory[];
+  onCustomize?: (tab: CustomizerTab) => void;
 }
 
-export function SkillsSection({ skills }: SkillsSectionProps) {
+export function SkillsSection({ skills, onCustomize }: SkillsSectionProps) {
   const populatedCategories = skills.filter((group) => group.items.length > 0);
 
   return (
@@ -17,6 +20,14 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
       eyebrow="Skills"
       title="Technical Toolkit"
       description="Languages, frameworks, databases, and tools organized cleanly by category."
+      headerAction={
+        onCustomize ? (
+          <SectionEditButton
+            label="Edit Skills"
+            onClick={() => onCustomize('skills')}
+          />
+        ) : undefined
+      }
     >
       {populatedCategories.length > 0 ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -51,8 +62,19 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
         <div className="space-y-6">
           <EmptyState
             title="Add your technical skills"
-            description="Add skills inside any category in the skills array — or rename, reorder, and add new categories without arbitrary proficiency percentages."
+            description="Add skills inside any category — or rename, reorder, and create new categories right from your browser."
             icon={<Layers className="h-5 w-5" aria-hidden="true" />}
+            action={
+              onCustomize ? (
+                <button
+                  type="button"
+                  onClick={() => onCustomize('skills')}
+                  className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white transition hover:opacity-90"
+                >
+                  + Add Your Skills
+                </button>
+              ) : undefined
+            }
           />
 
           {skills.length > 0 && (

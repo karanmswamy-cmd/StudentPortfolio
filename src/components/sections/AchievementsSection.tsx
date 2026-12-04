@@ -1,17 +1,21 @@
 import { Award, Briefcase, ExternalLink } from 'lucide-react';
 import type { AchievementItem, ExperienceItem } from '../../types/portfolio';
+import type { CustomizerTab } from '../customizer/customizerTabs';
 import { EmptyState } from '../ui/EmptyState';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
+import { SectionEditButton } from '../ui/SectionEditButton';
 import { SectionShell } from '../ui/SectionShell';
 
 interface AchievementsSectionProps {
   achievements: AchievementItem[];
   experience: ExperienceItem[];
+  onCustomize?: (tab: CustomizerTab) => void;
 }
 
 export function AchievementsSection({
   achievements,
   experience,
+  onCustomize,
 }: AchievementsSectionProps) {
   const hasExperience = experience.length > 0;
   const hasAchievements = achievements.length > 0;
@@ -23,12 +27,31 @@ export function AchievementsSection({
       eyebrow="Achievements & Experience"
       title="Milestones & Involvement"
       description="Internships, hackathons, leadership roles, workshops, and community contributions."
+      headerAction={
+        onCustomize ? (
+          <SectionEditButton
+            label="Edit Experience & Awards"
+            onClick={() => onCustomize('experience')}
+          />
+        ) : undefined
+      }
     >
       {!hasExperience && !hasAchievements ? (
         <EmptyState
           title="No experience or achievements added yet"
-          description="Add your internships, hackathons, competition awards, workshops, leadership roles, or volunteering entries in the experience and achievements arrays."
+          description="Add your internships, hackathons, competition awards, workshops, leadership roles, or volunteering entries."
           icon={<Award className="h-5 w-5" aria-hidden="true" />}
+          action={
+            onCustomize ? (
+              <button
+                type="button"
+                onClick={() => onCustomize('experience')}
+                className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white transition hover:opacity-90"
+              >
+                + Add Experience &amp; Achievements
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <div className="space-y-12">

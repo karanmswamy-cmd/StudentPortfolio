@@ -1,8 +1,10 @@
 import { ArrowUpRight, FolderGit2, Github, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ProjectCategory, ProjectItem } from '../../types/portfolio';
+import type { CustomizerTab } from '../customizer/customizerTabs';
 import { EmptyState } from '../ui/EmptyState';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
+import { SectionEditButton } from '../ui/SectionEditButton';
 import { SectionShell } from '../ui/SectionShell';
 
 const PROJECT_CATEGORIES: readonly ('All' | ProjectCategory)[] = [
@@ -16,9 +18,10 @@ const PROJECT_CATEGORIES: readonly ('All' | ProjectCategory)[] = [
 
 interface ProjectsSectionProps {
   projects: ProjectItem[];
+  onCustomize?: (tab: CustomizerTab) => void;
 }
 
-export function ProjectsSection({ projects }: ProjectsSectionProps) {
+export function ProjectsSection({ projects, onCustomize }: ProjectsSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<
     'All' | ProjectCategory
   >('All');
@@ -35,6 +38,14 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
       eyebrow="Projects"
       title="Selected Work"
       description="Filterable showcase of applications, experiments, and engineering builds."
+      headerAction={
+        onCustomize ? (
+          <SectionEditButton
+            label="Manage Projects"
+            onClick={() => onCustomize('projects')}
+          />
+        ) : undefined
+      }
     >
       <div
         role="tablist"
@@ -188,15 +199,26 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
           }
           icon={<FolderGit2 className="h-5 w-5" aria-hidden="true" />}
           action={
-            selectedCategory !== 'All' ? (
-              <button
-                type="button"
-                onClick={() => setSelectedCategory('All')}
-                className="rounded-lg border border-line bg-elevated px-4 py-2 text-xs font-medium text-ink transition hover:border-line-strong"
-              >
-                Show All Projects
-              </button>
-            ) : undefined
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {selectedCategory !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('All')}
+                  className="rounded-lg border border-line bg-elevated px-4 py-2 text-xs font-medium text-ink transition hover:border-line-strong"
+                >
+                  Show All Projects
+                </button>
+              )}
+              {onCustomize && (
+                <button
+                  type="button"
+                  onClick={() => onCustomize('projects')}
+                  className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white transition hover:opacity-90"
+                >
+                  + Add Project
+                </button>
+              )}
+            </div>
           }
         />
       )}

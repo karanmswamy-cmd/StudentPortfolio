@@ -7,6 +7,7 @@ interface SectionShellProps {
   eyebrow: string;
   title: string;
   description?: string;
+  headerAction?: ReactNode;
   children: ReactNode;
   className?: string;
 }
@@ -17,6 +18,7 @@ export function SectionShell({
   eyebrow,
   title,
   description,
+  headerAction,
   children,
   className = '',
 }: SectionShellProps) {
@@ -50,10 +52,15 @@ export function SectionShell({
               </h2>
             </div>
 
-            {description && (
-              <p className="max-w-md text-sm leading-relaxed text-ink-secondary sm:text-base">
-                {description}
-              </p>
+            {(description || headerAction) && (
+              <div className="flex flex-col items-start gap-3 md:items-end">
+                {headerAction}
+                {description && (
+                  <p className="max-w-md text-sm leading-relaxed text-ink-secondary sm:text-base md:text-right">
+                    {description}
+                  </p>
+                )}
+              </div>
             )}
           </div>
 

@@ -4,19 +4,23 @@ import type {
   EducationInfo,
   PersonalInfo,
 } from '../../types/portfolio';
+import type { CustomizerTab } from '../customizer/customizerTabs';
 import { EmptyState } from '../ui/EmptyState';
+import { SectionEditButton } from '../ui/SectionEditButton';
 import { SectionShell } from '../ui/SectionShell';
 
 interface AboutSectionProps {
   personal: PersonalInfo;
   about: AboutConfig;
   education: EducationInfo;
+  onCustomize?: (tab: CustomizerTab) => void;
 }
 
 export function AboutSection({
   personal,
   about,
   education,
+  onCustomize,
 }: AboutSectionProps) {
   const educationRows = [
     { label: 'Degree', value: education.degree },
@@ -36,6 +40,14 @@ export function AboutSection({
       eyebrow="About"
       title={about.heading || 'About Me'}
       description={`Background, academic profile, and core areas of curiosity for ${personal.fullName}.`}
+      headerAction={
+        onCustomize ? (
+          <SectionEditButton
+            label="Edit About & Education"
+            onClick={() => onCustomize('profile')}
+          />
+        ) : undefined
+      }
     >
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
@@ -121,8 +133,19 @@ export function AboutSection({
             import.meta.env.DEV && (
               <EmptyState
                 title="Add your academic details"
-                description="Populate your degree, department, college or university, graduation year, and optional CGPA inside the education object. Empty fields stay hidden in production."
+                description="Enter your degree, department, college or university, graduation year, and optional CGPA."
                 icon={<GraduationCap className="h-5 w-5" aria-hidden="true" />}
+                action={
+                  onCustomize ? (
+                    <button
+                      type="button"
+                      onClick={() => onCustomize('education')}
+                      className="rounded-lg bg-accent px-4 py-2 text-xs font-medium text-white transition hover:opacity-90"
+                    >
+                      + Add Education Details
+                    </button>
+                  ) : undefined
+                }
               />
             )
           )}
