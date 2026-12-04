@@ -206,6 +206,8 @@ export interface AppearanceConfig {
   accentColor: string;
   /** Show subtle architectural grid backdrop in hero. */
   showGridBackdrop: boolean;
+  /** Show the in-browser "Customize" button so students can enter details directly in the UI. */
+  showCustomizerButton?: boolean;
 }
 
 export interface ResumeConfig {

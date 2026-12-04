@@ -294,6 +294,7 @@ export const portfolioConfig: PortfolioConfig = {
     defaultTheme: 'dark',
     accentColor: '#3B82F6', // Restrained cobalt blue (try '#10B981' for emerald or '#6366F1' for indigo)
     showGridBackdrop: true,
+    showCustomizerButton: true, // Set to false once you export and publish your personalized portfolio
   },
 
   /**

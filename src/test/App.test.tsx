@@ -201,4 +201,30 @@ describe('Student Portfolio Template', () => {
     expect(await screen.findByText('Copied!')).toBeInTheDocument();
     expect(writeText).toHaveBeenCalledWith('student@example.com');
   });
+
+  it('lets a student enter their details directly in the browser via Customize drawer', () => {
+    render(<PortfolioApp />);
+
+    const customizeBtn = screen.getByRole('button', { name: /Customize/i });
+    fireEvent.click(customizeBtn);
+
+    expect(
+      screen.getByRole('dialog', { name: /Customize Portfolio/i })
+    ).toBeInTheDocument();
+
+    const fullNameInput = screen.getByLabelText(/Full Name/i);
+    fireEvent.change(fullNameInput, { target: { value: 'Jordan Student' } });
+
+    expect(screen.getAllByText(/Jordan Student/i).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Education$/i }));
+    fireEvent.change(screen.getByLabelText(/^Degree$/i), {
+      target: { value: 'B.Tech in Computer Science' },
+    });
+
+    expect(screen.getByText('B.Tech in Computer Science')).toBeInTheDocument();
+    expect(
+      localStorage.getItem('student-portfolio-custom-config')
+    ).toContain('Jordan Student');
+  });
 });

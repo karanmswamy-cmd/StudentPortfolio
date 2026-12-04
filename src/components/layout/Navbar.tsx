@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, SlidersHorizontal, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTheme } from '../../context/useTheme';
 import type { PersonalInfo, ResumeConfig } from '../../types/portfolio';
@@ -24,9 +24,17 @@ interface NavbarProps {
   personal: PersonalInfo;
   resume: ResumeConfig;
   activeSection: string;
+  showCustomizerButton?: boolean;
+  onOpenCustomizer?: () => void;
 }
 
-export function Navbar({ personal, resume, activeSection }: NavbarProps) {
+export function Navbar({
+  personal,
+  resume,
+  activeSection,
+  showCustomizerButton = false,
+  onOpenCustomizer,
+}: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -104,6 +112,17 @@ export function Navbar({ personal, resume, activeSection }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
+          {showCustomizerButton && onOpenCustomizer && (
+            <button
+              type="button"
+              onClick={onOpenCustomizer}
+              className="hidden items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent/20 sm:inline-flex"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Customize</span>
+            </button>
+          )}
+
           <div className="hidden sm:block">
             <ResumeButton resume={resume} label="Resume" variant="compact" />
           </div>
@@ -181,7 +200,21 @@ export function Navbar({ personal, resume, activeSection }: NavbarProps) {
                 );
               })}
 
-              <div className="mt-2 border-t border-line pt-3 sm:hidden">
+              <div className="mt-2 space-y-2 border-t border-line pt-3 sm:hidden">
+                {showCustomizerButton && onOpenCustomizer && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenCustomizer();
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-5 py-3 text-sm font-medium text-accent transition hover:bg-accent/20"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                    <span>Customize Portfolio</span>
+                  </button>
+                )}
+
                 <ResumeButton
                   resume={resume}
                   label="Download Resume"

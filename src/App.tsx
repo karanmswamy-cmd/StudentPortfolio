@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { PortfolioCustomizer } from './components/customizer/PortfolioCustomizer';
 import { BackToTop } from './components/layout/BackToTop';
 import { Footer } from './components/layout/Footer';
 import { NAV_ITEMS, Navbar } from './components/layout/Navbar';
@@ -14,16 +16,57 @@ import { useActiveSection } from './hooks/useActiveSection';
 import type { PortfolioConfig } from './types/portfolio';
 
 const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
+const CUSTOM_CONFIG_STORAGE_KEY = 'student-portfolio-custom-config';
 
 interface PortfolioAppProps {
   config?: PortfolioConfig;
 }
 
 export function PortfolioApp({ config = portfolioConfig }: PortfolioAppProps) {
+  const [liveConfig, setLiveConfig] = useState<PortfolioConfig>(() => {
+    if (config !== portfolioConfig) {
+      return config;
+    }
+    try {
+      const saved = localStorage.getItem(CUSTOM_CONFIG_STORAGE_KEY);
+      if (saved) {
+        return { ...portfolioConfig, ...JSON.parse(saved) };
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return config;
+  });
+
+  const [customizerOpen, setCustomizerOpen] = useState(false);
   const activeSection = useActiveSection(SECTION_IDS);
 
+  const handleConfigChange = (nextConfig: PortfolioConfig) => {
+    setLiveConfig(nextConfig);
+    try {
+      localStorage.setItem(
+        CUSTOM_CONFIG_STORAGE_KEY,
+        JSON.stringify(nextConfig)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleConfigReset = () => {
+    setLiveConfig(config);
+    try {
+      localStorage.removeItem(CUSTOM_CONFIG_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const showCustomizerButton =
+    liveConfig.appearance.showCustomizerButton !== false;
+
   return (
-    <ThemeProvider config={config}>
+    <ThemeProvider config={liveConfig}>
       <div className="min-h-screen bg-canvas text-ink">
         <a
           href="#main-content"
@@ -33,49 +76,61 @@ export function PortfolioApp({ config = portfolioConfig }: PortfolioAppProps) {
         </a>
 
         <Navbar
-          personal={config.personal}
-          resume={config.resume}
+          personal={liveConfig.personal}
+          resume={liveConfig.resume}
           activeSection={activeSection}
+          showCustomizerButton={showCustomizerButton}
+          onOpenCustomizer={() => setCustomizerOpen(true)}
         />
 
         <main id="main-content">
           <HeroSection
-            personal={config.personal}
-            hero={config.hero}
-            socialLinks={config.socialLinks}
-            resume={config.resume}
-            appearance={config.appearance}
+            personal={liveConfig.personal}
+            hero={liveConfig.hero}
+            socialLinks={liveConfig.socialLinks}
+            resume={liveConfig.resume}
+            appearance={liveConfig.appearance}
           />
 
           <AboutSection
-            personal={config.personal}
-            about={config.about}
-            education={config.education}
+            personal={liveConfig.personal}
+            about={liveConfig.about}
+            education={liveConfig.education}
           />
 
-          <SkillsSection skills={config.skills} />
+          <SkillsSection skills={liveConfig.skills} />
 
-          <ProjectsSection projects={config.projects} />
+          <ProjectsSection projects={liveConfig.projects} />
 
           <AchievementsSection
-            achievements={config.achievements}
-            experience={config.experience}
+            achievements={liveConfig.achievements}
+            experience={liveConfig.experience}
           />
 
-          <CertificationsSection certifications={config.certifications} />
+          <CertificationsSection certifications={liveConfig.certifications} />
 
           <ContactSection
-            contact={config.contact}
-            socialLinks={config.socialLinks}
+            contact={liveConfig.contact}
+            socialLinks={liveConfig.socialLinks}
           />
         </main>
 
         <Footer
-          personal={config.personal}
-          socialLinks={config.socialLinks}
+          personal={liveConfig.personal}
+          socialLinks={liveConfig.socialLinks}
         />
 
         <BackToTop />
+
+        {showCustomizerButton && (
+          <PortfolioCustomizer
+            open={customizerOpen}
+            onClose={() => setCustomizerOpen(false)}
+            config={liveConfig}
+            onChange={handleConfigChange}
+            onReset={handleConfigReset}
+          />
+        )}
       </div>
     </ThemeProvider>
   );
