@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" rx="24" fill="#121215" />
+  <rect x="1" y="1" width="398" height="398" rx="23" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2" />
+  <circle cx="200" cy="155" r="56" stroke="#3B82F6" stroke-opacity="0.55" stroke-width="2" fill="#18181C" />
+  <path d="M108 320C108 269.19 149.19 228 200 228C250.81 228 292 269.19 292 320" stroke="#3B82F6" stroke-opacity="0.55" stroke-width="2" fill="#18181C" />
+  <text x="200" y="366" text-anchor="middle" fill="#71717A" font-family="monospace" font-size="13" letter-spacing="1.5">
+    ADD YOUR PHOTO
+  </text>
+</svg>
