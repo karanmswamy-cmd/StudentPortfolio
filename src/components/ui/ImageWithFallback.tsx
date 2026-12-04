@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { resolvePublicPath } from '../../utils/assetPath';
 
 interface ImageWithFallbackProps {
   src?: string;
@@ -15,13 +16,15 @@ export function ImageWithFallback({
   className = '',
   loading = 'lazy',
 }: ImageWithFallbackProps) {
-  const [imgSrc, setImgSrc] = useState<string>(
-    src && src.trim().length > 0 ? src : fallbackSrc
-  );
+  const resolvedFallback = resolvePublicPath(fallbackSrc);
+  const resolvedSrc =
+    src && src.trim().length > 0 ? resolvePublicPath(src) : resolvedFallback;
+
+  const [imgSrc, setImgSrc] = useState<string>(resolvedSrc);
 
   useEffect(() => {
-    setImgSrc(src && src.trim().length > 0 ? src : fallbackSrc);
-  }, [src, fallbackSrc]);
+    setImgSrc(resolvedSrc);
+  }, [resolvedSrc]);
 
   return (
     <img
@@ -29,8 +32,8 @@ export function ImageWithFallback({
       alt={alt}
       loading={loading}
       onError={() => {
-        if (imgSrc !== fallbackSrc) {
-          setImgSrc(fallbackSrc);
+        if (imgSrc !== resolvedFallback) {
+          setImgSrc(resolvedFallback);
         }
       }}
       className={className}

@@ -129,7 +129,10 @@ describe('Student Portfolio Template', () => {
     const downloadLinks = screen.getAllByRole('link', {
       name: /Download Resume|Resume/i,
     });
-    expect(downloadLinks[0]).toHaveAttribute('href', '/resume.pdf');
+    expect(downloadLinks[0]).toHaveAttribute(
+      'href',
+      `${import.meta.env.BASE_URL}resume.pdf`
+    );
     expect(downloadLinks[0]).toHaveAttribute('download', 'Test_Resume.pdf');
   });
 

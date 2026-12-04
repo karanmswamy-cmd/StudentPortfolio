@@ -1,6 +1,7 @@
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import type { ResumeConfig } from '../../types/portfolio';
+import { resolvePublicPath } from '../../utils/assetPath';
 
 interface ResumeButtonProps {
   resume: ResumeConfig;
@@ -28,7 +29,7 @@ export function ResumeButton({
   if (hasResume) {
     return (
       <a
-        href={resume.fileUrl}
+        href={resolvePublicPath(resume.fileUrl)}
         download={resume.fileName || 'Resume.pdf'}
         className={`${baseStyles} ${className}`}
       >
